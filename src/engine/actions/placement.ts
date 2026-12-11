@@ -70,8 +70,19 @@ export function placeGoldAbility(state: GameState, abilityId: string, dieIds: st
   return next;
 }
 
+/** Birds assignments stop at lethal queued damage, not at a fixed dice count. */
+export function birdAttackIsLethal(state: GameState, targetId: string): boolean {
+  if (state.currentLabor?.laborId !== "labor.L06") return false;
+  const target = state.currentLabor.laborDice[targetId];
+  if (!target || target.status !== "active") return false;
+  const queuedDamage = state.round.attackAllocations.reduce((sum, attack) =>
+    sum + (attack.targetId === targetId ? attack.damage : 0), 0);
+  return queuedDamage >= target.health;
+}
+
 export function allocateAttack(state: GameState, targetId: string, dieIds: string[], contributionIds: string[] = []): GameState {
   if (state.game.phase !== "GOLD_AND_ATTACK_PLACEMENT" || !state.currentLabor || state.currentLabor.laborDice[targetId]?.status !== "active") throw new Error("Attack allocation is not legal.");
+  if (birdAttackIsLethal(state, targetId)) throw new Error("This bird already has lethal damage assigned.");
   const definition = attackForLaborDie(state.currentLabor.laborId, targetId);
   if (new Set(dieIds).size !== dieIds.length || new Set(contributionIds).size !== contributionIds.length) throw new Error("Allocation IDs must be unique.");
   const physicalValues = dieIds.map((id) => { const die = state.herculesDice[id]; if (!die || !canPlace(die) || die.face === null) throw new Error(`Die ${id} is not eligible for attack allocation.`); return die.face; });

@@ -1,3 +1,4 @@
+import { birdAttackIsLethal } from "./actions/placement.js";
 import { GAME_DATA } from "../data/generated/game-data.js";
 import { attackForLaborDie } from "./labor/attacks.js";
 import { getLabor, getNode, getTracks } from "./labor/content.js";
@@ -220,6 +221,7 @@ export function getPlayView(state: GameState): PlayView {
     }
     const targets = Object.values(state.currentLabor?.laborDice ?? {}).filter(die => die.status === "active");
     for (const [index, target] of targets.entries()) {
+      if (birdAttackIsLethal(state, target.id)) continue;
       const attack = attackForLaborDie(state.currentLabor!.laborId, target.id);
       if (attack.scope === "all_active_targets" && index > 0) continue;
       const targetLabel = target.id.replace(/^labor\.L\d+\./, "");

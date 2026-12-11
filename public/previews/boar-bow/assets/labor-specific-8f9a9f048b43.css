@@ -1,0 +1,84 @@
+/* Belt, Apples and Cerberus: the next track effect shares the top row. */
+.action-grid .labor-tile:is([data-labor-art="l09"],[data-labor-art="l11"],[data-labor-art="l12"]) .labor-pane {
+  grid-template-columns:auto minmax(0,1fr) auto;
+}
+.action-grid .labor-tile:is([data-labor-art="l09"],[data-labor-art="l11"],[data-labor-art="l12"]) .labor-target-heading {display:contents}
+.action-grid .labor-tile:is([data-labor-art="l09"],[data-labor-art="l11"],[data-labor-art="l12"]) .labor-target-health {grid-area:1/1;align-self:center}
+.action-grid .labor-tile:is([data-labor-art="l09"],[data-labor-art="l11"],[data-labor-art="l12"]) .labor-target-badge {grid-area:1/3;align-self:center;justify-self:end}
+.action-grid .labor-tile:is([data-labor-art="l09"],[data-labor-art="l11"],[data-labor-art="l12"]) .labor-target-upcoming {grid-area:1/2;align-self:center}
+.action-grid .labor-tile:is([data-labor-art="l09"],[data-labor-art="l11"],[data-labor-art="l12"]) .labor-target-requirement {grid-area:2/1/3/-1}
+.action-grid .labor-tile:is([data-labor-art="l09"],[data-labor-art="l11"],[data-labor-art="l12"]) .attack-bundles {grid-area:3/1/4/-1}
+.action-grid .labor-tile[data-labor-art="l12"] .labor-pane .labor-target-requirement {width:42px;justify-self:start}
+
+/* Attack contents take the remaining space in a fixed-height pane.
+ * The containing tile, surrounding cards and bottom bar never resize. */
+.action-grid .labor-tile[data-labor-art="l10"] .labor-pane:has(.attack-bundles) {
+  grid-template-rows:auto auto auto minmax(0,1fr);
+}
+.action-grid .labor-tile[data-labor-art="l12"] .labor-pane:has(.attack-bundles) {
+  grid-template-rows:auto auto minmax(0,1fr);
+}
+.action-grid .labor-tile:is([data-labor-art="l10"],[data-labor-art="l12"]) .attack-bundles {
+  container:attack-fit / size;display:block;margin:0;min-height:0;min-width:0;
+}
+.action-grid .labor-tile:is([data-labor-art="l10"],[data-labor-art="l12"]) .attack-density {
+  --rows:1;--max-die:17px;display:grid;gap:2px;align-content:start;justify-content:start;min-width:0;
+}
+.action-grid .labor-tile:is([data-labor-art="l10"],[data-labor-art="l12"]) .attack-density:has(.attack-bundle:nth-child(2)) {--rows:2}
+.action-grid .labor-tile:is([data-labor-art="l10"],[data-labor-art="l12"]) .attack-density:has(.attack-bundle:nth-child(3)) {--rows:3}
+.action-grid .labor-tile:is([data-labor-art="l10"],[data-labor-art="l12"]) .attack-density:has(.attack-bundle:nth-child(4)) {--rows:4}
+.action-grid .labor-tile:is([data-labor-art="l10"],[data-labor-art="l12"]) .attack-density .attack-bundle {
+  gap:1px;padding:1px;flex-wrap:nowrap;align-items:center;min-width:0;
+  --fit-die:min(var(--max-die),calc((100cqh - var(--rows) * 4px + 2px) / var(--rows)),calc((100cqw - var(--pieces) * 1px - 1px) / var(--pieces)));
+}
+.action-grid .labor-tile:is([data-labor-art="l10"],[data-labor-art="l12"]) .attack-density .attack-bundle-die {
+  flex:0 0 var(--fit-die);width:var(--fit-die);min-width:var(--fit-die);height:var(--fit-die);min-height:var(--fit-die);
+}
+/* Keep one set per row whenever three dice can stay readable. Use two sets
+ * per row in the narrowest Cattle tiles instead of making four tiny rows. */
+.action-grid [data-labor-art="l10"] .attack-density {
+ grid-template-columns:minmax(0,1fr);
+}
+.action-grid [data-labor-art="l10"] .attack-density:has(.attack-bundle:nth-child(3)) {--max-die:15px}
+.action-grid [data-labor-art="l10"] .attack-density:has(.attack-bundle:nth-child(4)) {--max-die:14px}
+@container attack-fit (max-height:56px) {
+ .action-grid [data-labor-art="l10"] .attack-density:has(.attack-bundle:nth-child(3)) {
+   grid-template-columns:repeat(2,minmax(0,1fr));--rows:2;
+ }
+ .action-grid [data-labor-art="l10"] .attack-density:has(.attack-bundle:nth-child(3)) .attack-bundle {
+   --fit-die:min(var(--max-die),calc((100cqh - 6px)/2),calc((100cqw - 10px)/6));
+ }
+}
+/* One large Cerberus sum stays a single tappable bundle, wrapped in two rows. */
+.action-grid [data-labor-art="l12"] .attack-density:has(>.attack-bundle:only-child) >.attack-bundle[data-many-pieces] {
+  --fit-die:min(17px,calc((100cqh - 3px)/2),calc((100cqw - var(--columns) * 1px - 1px) / var(--columns)));
+  display:grid;grid-template-columns:repeat(var(--columns),var(--fit-die));width:max-content;
+}
+/* Compact gaps for the two other raised headers without moving their cards. */
+@media (max-height:740px) {
+ .action-grid [data-labor-art="l11"] .attack-bundles {gap:2px}
+ .action-grid [data-labor-art="l11"] .attack-bundle {gap:1px;padding:1px}
+}
+.action-grid .labor-tile:not(:is([data-labor-art="l10"],[data-labor-art="l12"])) .attack-density {display:contents}
+@container attack-fit (max-height:70px) {
+ .action-grid [data-labor-art="l12"] .attack-density:has(.attack-bundle:nth-child(4)) {
+   grid-template-columns:repeat(2,minmax(0,1fr));--rows:2;
+ }
+ .action-grid [data-labor-art="l12"] .attack-density:has(.attack-bundle:nth-child(4)) .attack-bundle {
+   --fit-die:min(17px,calc((100cqh - 6px)/2),calc((100cqw - 10px)/6));
+ }
+}
+
+/* Two Cattle sets keep the full-row hit target, but paint blue only under
+   the dice. The highlight is separate from the button box. */
+.action-grid [data-labor-art="l10"] .attack-density:has(>.attack-bundle:nth-child(2)):not(:has(>.attack-bundle:nth-child(3))) > .attack-bundle {
+  position:relative;isolation:isolate;justify-content:flex-start;background:transparent;box-shadow:none;
+}
+.action-grid [data-labor-art="l10"] .attack-density:has(>.attack-bundle:nth-child(2)):not(:has(>.attack-bundle:nth-child(3))) > .attack-bundle::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset-inline-start:0;top:50%;transform:translateY(-50%);
+  width:calc(var(--fit-die) * var(--pieces) + var(--pieces) * 1px + 1px);height:calc(var(--fit-die) + 2px);
+  border-radius:inherit;background:#162330e6;box-shadow:0 1px 3px #0009;
+}
+.action-grid [data-labor-art="l10"] .attack-density:has(>.attack-bundle:nth-child(2)):not(:has(>.attack-bundle:nth-child(3))) > .attack-bundle.is-editing::before {
+  box-shadow:0 0 0 2px #78c7ec;
+}
